@@ -21,7 +21,7 @@ describe("authService.login", () => {
   test("throws an error if the user does not exist", async () => {
     db.select.mockReturnValue({
       from: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([]), 
+        where: vi.fn().mockResolvedValue([]),
       }),
     });
 
@@ -29,13 +29,13 @@ describe("authService.login", () => {
       authService.login({
         email: "wrong@example.com",
         password: "password123",
-      })
+      }),
     ).rejects.toThrow(new HttpError(401, "Email or password is incorrect"));
   });
 
   test("throws an error if the password is wrong", async () => {
     const mockHash = await bcrypt.hash("password123", 10);
-    
+
     db.select.mockReturnValue({
       from: vi.fn().mockReturnValue({
         where: vi.fn().mockResolvedValue([
@@ -53,12 +53,11 @@ describe("authService.login", () => {
       authService.login({
         email: "alice@example.com",
         password: "wrongpassword",
-      })
+      }),
     ).rejects.toThrow(new HttpError(401, "Email or password is incorrect"));
   });
 
   test("returns user details on successful login", async () => {
-
     const mockHash = await bcrypt.hash("password123", 10);
 
     db.select.mockReturnValue({

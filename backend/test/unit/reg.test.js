@@ -2,7 +2,6 @@ import { describe, expect, test, vi, beforeEach } from "vitest";
 import * as authService from "../../src/services/auth.service.js";
 import { HttpError } from "../../src/utils/httpError.js";
 
-
 vi.mock("../../src/db.js", () => ({
   db: {
     select: vi.fn(),
@@ -21,7 +20,7 @@ describe("authService.register", () => {
   test("throws an error if the email already exists", async () => {
     db.select.mockReturnValue({
       from: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([{ id: 1 }]), 
+        where: vi.fn().mockResolvedValue([{ id: 1 }]),
       }),
     });
 
@@ -31,14 +30,16 @@ describe("authService.register", () => {
         last_name: "Smith",
         email: "test@example.com",
         password: "password123",
-      })
-    ).rejects.toThrow(new HttpError(409, "An account with that email already exists"));
+      }),
+    ).rejects.toThrow(
+      new HttpError(409, "An account with that email already exists"),
+    );
   });
 
   test("creates a new user and returns their details", async () => {
     db.select.mockReturnValue({
       from: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([]), 
+        where: vi.fn().mockResolvedValue([]),
       }),
     });
 
@@ -53,9 +54,8 @@ describe("authService.register", () => {
       password: "password123",
     });
 
-
     expect(result).toEqual({
-      id: expect.any(String), 
+      id: expect.any(String),
       first_name: "Alice",
       last_name: "Smith",
       email: "alice@example.com",

@@ -65,7 +65,7 @@ describe("filesService.addFiles (Upload Flow)", () => {
         key: "uuid-1234",
         mimetype: "image/avif",
         size: 1024,
-      }
+      },
     ]);
 
     expect(db.insert).toHaveBeenCalled();
