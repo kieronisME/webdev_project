@@ -14,7 +14,7 @@ import {
 } from "./middleware/error.middleware.js";
 
 const app = express();
-
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
 // Disable strict CSP so React can load scripts
 app.use(helmet({ contentSecurityPolicy: false }));
 

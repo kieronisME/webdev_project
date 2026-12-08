@@ -1,67 +1,72 @@
+import { logger } from "./src/logger.js";
+import { pinoHttp } from "pino-http";
+
 import express from "express";
-import mysql from "mysql2/promise";
-
-import { upload, getFileUrl, usingS3, uploadsDir } from "./uploads.js";
-
-// A pool keeps a few connections to the database open, and shares them
-// between requests.
-const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-});
+import helmet from "helmet";
+import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
+import config from "./src/config.js";
+import { pool } from "./src/db.js";
+import authRoutes from "./routes/auth.routes.js";
+import storageRoutes from "./routes/storage.routes.js";
+import filesRoutes from "./routes/files.routes.js";
+import {
+  unknownEndpoint,
+  errorHandler,
+} from "./middleware/error.middleware.js";
 
 const app = express();
 
-app.use(express.static("dist"));
+// 1. Logging (must be the very first middleware)
+app.use(
+  pinoHttp({
+    logger,
+    customLogLevel: (req, res, err) => {
+      if (err || res.statusCode >= 500) return "error";
+      if (res.statusCode >= 400) return "warn";
+      return "info";
+    },
+    customSuccessMessage: (req, res) =>
+      `${req.method} ${req.url.split("?")[0]} ${res.statusCode}`,
+    serializers: {
+      req: (req) => ({ method: req.method, path: req.url.split("?")[0] }),
+      res: (res) => ({ status_code: res.statusCode }),
+    },
+  }),
+);
 
-// With local storage the uploaded files are sitting on this machine, so this
-// server has to serve them. In S3 mode nothing is stored here to serve.
-if (!usingS3) {
-  app.use("/uploads", express.static(uploadsDir));
-}
+// 2. Standard middleware
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors({ origin: config.CORS_ORIGIN }));
+app.use(express.json());
 
-app.get("/api/notes", async (req, res) => {
-  // Retrieve all notes from the database.
-  const results = await db.query(
-    "SELECT id, body AS text, attachment FROM notes ORDER BY id",
-  );
-  const notes = results[0];
-
-  // A note stores the name of its file, not a link to it, because an S3 link
-  // expires. So the link is worked out fresh every time the notes are sent.
-  const withUrls = await Promise.all(
-    notes.map(async (note) => {
-      if (!note.attachment) return note;
-
-      return { ...note, url: await getFileUrl(note.attachment) };
-    }),
-  );
-
-  res.json(withUrls);
+// 3. Health check
+app.get("/health", async (_req, res) => {
+  await pool.query("SELECT 1");
+  res.json({ status: "ok" });
 });
 
-// upload.single("file") runs before this handler. By the time the handler is
-// reached the file has already been saved, and req.file describes where it is stored
-app.post("/api/notes", upload.single("file"), async (req, res) => {
-  const note = {
-    text: req.body.text,
-    // multer-s3 calls it "key", diskStorage "filename".
-    file: req.file ? req.file.key || req.file.filename : null,
-  };
+// 4. Your Dropbox routes
+app.use("/api/auth", authRoutes);
+app.use("/api/storage", storageRoutes);
+app.use("/api/files", filesRoutes);
 
-  const [result] = await db.execute(
-    "INSERT INTO notes (body, attachment) VALUES (?, ?)",
-    [note.text, note.file],
-  );
+// 5. Serve the frontend static files
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use(express.static(path.join(__dirname, "../dist")));
 
-  res.status(201).json({
-    id: result.insertId,
-    text: note.text,
-    attachment: note.file,
-  });
+// 6. SPA fallback (send index.html for any non-API route)
+app.use((req, res, next) => {
+  if (req.method === "GET" && !req.path.startsWith("/api")) {
+    res.sendFile(path.join(__dirname, "../dist", "index.html"));
+  } else {
+    next();
+  }
 });
+
+// 7. Error handling (must be at the very end)
+app.use(unknownEndpoint);
+app.use(errorHandler);
 
 export default app;
