@@ -18,7 +18,7 @@ describe("rate limiting POST /api/auth/login", () => {
       const res = await request(app)
         .post("/api/auth/login")
         .send({ email: "wrong@example.com", password: "wrong" });
-      
+
       expect(res.status).toBe(401);
     }
 

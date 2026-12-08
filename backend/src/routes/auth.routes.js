@@ -1,4 +1,3 @@
-import express from "express";
 import { Router } from "express";
 import { dropboxRateLimit } from "../rate-limit.js";
 import * as authController from "../controllers/auth.controller.js";
@@ -18,14 +17,14 @@ router.post(
   "/register",
   dropboxRateLimit,
   validate(registerSchema),
-  authController.register
+  authController.register,
 );
 
 router.post(
   "/login",
   dropboxRateLimit,
   validate(loginSchema),
-  authController.login
+  authController.login,
 );
 
 // These need a logged in user, so they use requireAuth
@@ -35,14 +34,14 @@ router.patch(
   "/me",
   requireAuth,
   validate(updateMeSchema),
-  authController.updateMe
+  authController.updateMe,
 );
 
 router.put(
   "/me/password",
   requireAuth,
   validate(changePasswordSchema),
-  authController.changePassword
+  authController.changePassword,
 );
 
 // PUT replaces the profile picture. upload.single("avatar") accepts one file in a form field called "avatar".
@@ -50,7 +49,7 @@ router.put(
   "/me/avatar",
   requireAuth,
   upload.single("avatar"),
-  authController.updateAvatar
+  authController.updateAvatar,
 );
 
 router.delete("/me/avatar", requireAuth, authController.deleteAvatar);

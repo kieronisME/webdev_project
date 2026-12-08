@@ -12,4 +12,3 @@ app.listen(port, () => {
     `Storing uploaded files ${useS3 ? "in S3" : "in backend/uploads"}`,
   );
 });
-
