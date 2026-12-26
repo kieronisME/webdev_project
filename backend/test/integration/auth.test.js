@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import request from "supertest";
 import app from "../../src/app.js";
 
+// Mock the database
 vi.mock("../../src/db.js", () => ({
   db: { select: vi.fn(), insert: vi.fn(), update: vi.fn() },
 }));

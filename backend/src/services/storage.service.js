@@ -112,3 +112,5 @@ export async function getUrl(key, downloadName, mimeType) {
 export function getFilePath(key) {
   return path.join(uploadDir, key);
 }
+
+export { useS3, uploadDir };

@@ -17,25 +17,9 @@ import {
 } from "./middleware/error.middleware.js";
 
 const app = express();
-
-app.use(
-  pinoHttp({
-    logger,
-    customLogLevel: (req, res, err) => {
-      if (err || res.statusCode >= 500) return "error";
-      if (res.statusCode >= 400) return "warn";
-      return "info";
-    },
-    customSuccessMessage: (req, res) =>
-      `${req.method} ${req.url.split("?")[0]} ${res.statusCode}`,
-    customErrorMessage: (req, res) =>
-      `${req.method} ${req.url.split("?")[0]} ${res.statusCode}`,
-    serializers: {
-      req: (req) => ({ method: req.method, path: req.url.split("?")[0] }),
-      res: (res) => ({ status_code: res.statusCode }),
-    },
-  }),
-);
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
+// Disable strict CSP so React can load scripts
+app.use(helmet({ contentSecurityPolicy: false }));
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: config.CORS_ORIGIN }));
