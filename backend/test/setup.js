@@ -11,10 +11,11 @@ export default async function setup() {
     port: process.env.DB_PORT,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
+    allowPublicKeyRetrieval: true,
   });
 
   await db.query(`CREATE DATABASE IF NOT EXISTS ${name}`);
   await db.end();
 
-  execSync("npm run seed", { stdio: "inherit" });
+  execSync("npm run db:seed", { stdio: "inherit" });
 }

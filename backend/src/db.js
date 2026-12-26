@@ -12,6 +12,7 @@ export const pool = mysql.createPool({
   database: config.DB_NAME,
   // MySQL stores times in UTC.
   timezone: "Z",
+  allowPublicKeyRetrieval: true,
 });
 
 // Drizzle, for querying the tables in schema.js
