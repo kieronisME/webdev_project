@@ -18,6 +18,18 @@ export default [
     },
   },
   {
+    // k6 scripts run inside the k6 runtime, not Node.
+    // __ENV, __VU and __ITER are k6 globals, so tell ESLint about them.
+    files: ["test/load-test/**/*.js"],
+    languageOptions: {
+      globals: {
+        __ENV: "readonly",
+        __VU: "readonly",
+        __ITER: "readonly",
+      },
+    },
+  },
+  {
     ignores: ["uploads/"],
   },
 ];

@@ -11,7 +11,10 @@ import { pool } from "./db.js";
 import authRoutes from "./routes/auth.routes.js";
 import storageRoutes from "./routes/storage.routes.js";
 import filesRoutes from "./routes/files.routes.js";
-import { unknownEndpoint, errorHandler } from "./middleware/error.middleware.js";
+import {
+  unknownEndpoint,
+  errorHandler,
+} from "./middleware/error.middleware.js";
 
 const app = express();
 

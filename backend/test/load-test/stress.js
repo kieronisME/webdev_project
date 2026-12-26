@@ -18,7 +18,7 @@ export function setup() {
   const login = http.post(
     `${BASE_URL}/api/auth/login`,
     JSON.stringify({ email: "alice@example.com", password: "password123" }),
-    { headers: { "Content-Type": "application/json" } }
+    { headers: { "Content-Type": "application/json" } },
   );
   check(login, { "setup login status is 200": (res) => res.status === 200 });
   return { token: login.json("token") };
@@ -37,7 +37,7 @@ export default function (data) {
     const upload = http.post(
       `${BASE_URL}/api/files`,
       { files: http.file("Milk, bread, coffee", uniqueName, "text/plain") },
-      authHeaders
+      authHeaders,
     );
     check(upload, { "upload status is 201": (res) => res.status === 201 });
     sleep(1 + Math.random() * 2);

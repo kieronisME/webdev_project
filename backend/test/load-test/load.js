@@ -5,9 +5,9 @@ const BASE_URL = __ENV.BASE_URL || "http://localhost:8000";
 
 export const options = {
   stages: [
-    { duration: "1m", target: 20 }, 
-    { duration: "3m", target: 20 }, 
-    { duration: "1m", target: 0 },  
+    { duration: "1m", target: 20 },
+    { duration: "3m", target: 20 },
+    { duration: "1m", target: 0 },
   ],
 
   thresholds: {
@@ -20,7 +20,7 @@ export function setup() {
   const login = http.post(
     `${BASE_URL}/api/auth/login`,
     JSON.stringify({ email: "alice@example.com", password: "password123" }),
-    { headers: { "Content-Type": "application/json" } }
+    { headers: { "Content-Type": "application/json" } },
   );
   check(login, { "setup login status is 200": (res) => res.status === 200 });
   return { token: login.json("token") };
@@ -36,20 +36,19 @@ export default function (data) {
 
   sleep(1 + Math.random() * 4);
 
-if (Math.random() < 0.2) {
-  const uniqueName = `list-${Date.now()}-${Math.random().toString(36).slice(2)}.txt`;
-  const upload = http.post(
-    `${BASE_URL}/api/files`,
-    {
-      files: http.file("Milk, bread, coffee", uniqueName, "text/plain"),
-    },
-    authHeaders
-  );
-  check(upload, {
-    "upload status is 201": (res) => res.status === 201,
-  });
+  if (Math.random() < 0.2) {
+    const uniqueName = `list-${Date.now()}-${Math.random().toString(36).slice(2)}.txt`;
+    const upload = http.post(
+      `${BASE_URL}/api/files`,
+      {
+        files: http.file("Milk, bread, coffee", uniqueName, "text/plain"),
+      },
+      authHeaders,
+    );
+    check(upload, {
+      "upload status is 201": (res) => res.status === 201,
+    });
 
-  sleep(1 + Math.random() * 2);
-}
-
+    sleep(1 + Math.random() * 2);
+  }
 }
