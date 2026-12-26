@@ -1,0 +1,41 @@
+name: dropbox-e2e
+
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "8001:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: notes
+      DB_NAME: dropbox_test
+      AWS_REGION: eu-west-1
+      S3_BUCKET: fake-test-bucket
+      STORAGE_DRIVER: s3
+      NODE_ENV: test
+    command: sh -c "npm run db:seed && exec npm run dev"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: notes
+      MYSQL_DATABASE: dropbox_test
+    ports:
+      - "3307:3306"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pnotes"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
